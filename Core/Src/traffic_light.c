@@ -18,16 +18,16 @@ void traffic_set_state(TrafficRoad_t road, TrafficColor_t color) {
             bit_2 = GPIO_PIN_RESET;
             break;
         case LIGHT_RED:
-            bit_1 = GPIO_PIN_SET;   // (1, 0)
-            bit_2 = GPIO_PIN_RESET;
+            bit_1 = GPIO_PIN_SET;   // (1, 1)
+            bit_2 = GPIO_PIN_SET;
             break;
         case LIGHT_AMBER:
             bit_1 = GPIO_PIN_RESET; // (0, 1)
             bit_2 = GPIO_PIN_SET;
             break;
         case LIGHT_GREEN:
-            bit_1 = GPIO_PIN_SET;   // (1, 1)
-            bit_2 = GPIO_PIN_SET;
+            bit_1 = GPIO_PIN_SET;   // (1, 0)
+            bit_2 = GPIO_PIN_RESET;
             break;
         default:
             bit_1 = GPIO_PIN_RESET;
