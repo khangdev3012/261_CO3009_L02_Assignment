@@ -1,3 +1,4 @@
+#include <global.h>
 #include "traffic_light.h"
 #include "main.h"
 
@@ -45,7 +46,7 @@ void traffic_set_state(TrafficRoad_t road, TrafficColor_t color) {
 }
 
 void traffic_set_pair(TrafficColor_t road1_color, TrafficColor_t road2_color) {
-    if (road1_color == LIGHT_GREEN && road2_color == LIGHT_GREEN) {
+    if (g_sys_mode != MODE_TUNING_GREEN && road1_color == LIGHT_GREEN && road2_color == LIGHT_GREEN) {
         traffic_set_state(TRAFFIC_ROAD_1, LIGHT_RED);
         traffic_set_state(TRAFFIC_ROAD_2, LIGHT_RED);
         return;

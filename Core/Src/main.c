@@ -27,6 +27,8 @@
 #include "button.h"
 #include "dht20.h"
 #include "lcd.h"
+#include "software_timer.h"
+#include "fsm_mode.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -64,26 +66,7 @@ static void MX_TIM2_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-static void test_lcd_dht20_task(void) {
-    char line0[17];
-    char line1[17];
-    DHT20_Data_t env = dht20_get_data();
 
-    if (env.is_valid) {
-        int temp_int = (int)(env.temperature + 0.5f);
-        int humi_int = (int)(env.humidity + 0.5f);
-        snprintf(line0, sizeof(line0), "DHT20: OK       ");
-        snprintf(line1, sizeof(line1), "T:%02dC    H:%02d%%  ", temp_int, humi_int);
-    } else {
-        snprintf(line0, sizeof(line0), "DHT20: WAIT/ERR ");
-        snprintf(line1, sizeof(line1), "CHECK I2C1 0x38 ");
-    }
-
-    LCD_Print_Pos(0, 0);
-    LCD_Str(line0);
-    LCD_Print_Pos(1, 0);
-    LCD_Str(line1);
-}
 /* USER CODE END 0 */
 
 /**
@@ -117,19 +100,24 @@ int main(void)
   MX_I2C1_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
-  SCH_Init();
-  HAL_TIM_Base_Start_IT(&htim2);
-
-  button_init();
-  traffic_light_init();
-  /* 1. Khởi tạo ngoại vi I2C (được phép dùng HAL_Delay bên trong hàm init) */
   LCD_Init();
   dht20_init();
+  button_init();
+  traffic_light_init();
+  timer_init();
+  SCH_Init();
+  fsm_system_init();
 
-  /* 2. Đăng ký lịch đo cảm biến mỗi 2 giây (200 ticks) không chặn CPU */
-  SCH_Add_Task(dht20_trigger_measure, 0,   200);  /* Gửi lệnh đo mỗi 2000ms */
-  SCH_Add_Task(dht20_read_result,    10,   200);  /* Đọc kết quả sau 100ms */
-  SCH_Add_Task(test_lcd_dht20_task,   15,   100);  /* Cập nhật LCD mỗi 1000ms */
+  /* 2. Đăng ký lịch trình lên Scheduler O(1) (1 tick = 10ms) */
+  SCH_Add_Task(button_reading,        0,   1);   /* Quét nút nhấn mỗi 10ms */
+  SCH_Add_Task(timer_run,             0,   1);   /* Cập nhật Software Timer mỗi 10ms */
+  SCH_Add_Task(fsm_system_run,        1,   2);   /* Thực thi điều phối FSM mỗi 20ms */
+  SCH_Add_Task(dht20_trigger_measure, 5, 200);   /* Kích hoạt đo DHT20 mỗi 2000ms */
+  SCH_Add_Task(dht20_read_result,    15, 200);   /* Đọc kết quả DHT20 sau 100ms */
+
+  HAL_TIM_Base_Start_IT(&htim2);
+  /* 3. Bắt đầu ngắt Timer 2 tạo nhịp hệ thống */
+  HAL_TIM_Base_Start_IT(&htim2);
   /* USER CODE END 2 */
 
   /* Infinite loop */
