@@ -11,6 +11,5 @@ void LCD_Command(uint8_t cmd);
 void LCD_Data(uint8_t data);
 void LCD_Str(const char *str);
 void LCD_Print_Pos(uint8_t row, uint8_t col);
-void LCD_Char_Custom(uint8_t location, const uint8_t *character);
 
 #endif /* INC_LCD_H_ */

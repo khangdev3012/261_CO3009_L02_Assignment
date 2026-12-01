@@ -58,11 +58,3 @@ void LCD_Print_Pos(uint8_t row, uint8_t col) {
     uint8_t address = (row == 0) ? (0x80 + col) : (0xC0 + col);
     LCD_Command(address);
 }
-
-void LCD_Char_Custom(uint8_t location, const uint8_t *character) {
-    location &= 0x07;
-    LCD_Command((uint8_t)(0x40 + (location << 3)));
-    for (int i = 0; i < 8; i++) {
-        LCD_Data(character[i]);
-    }
-}
