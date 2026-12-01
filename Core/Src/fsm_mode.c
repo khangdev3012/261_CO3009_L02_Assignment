@@ -33,9 +33,9 @@ static void fsm_lcd_render(void) {
             snprintf(line1, sizeof(line1), "SET:%02us (CUR:%02u)  ", g_temp_val, g_time_red);
             break;
 
-        case MODE_TUNING_AMBER:
+        case MODE_TUNING_YELLOW:
             snprintf(line0, sizeof(line0), "MODE 3: CFG YEL  ");
-            snprintf(line1, sizeof(line1), "SET:%02us (CUR:%02u)  ", g_temp_val, g_time_amber);
+            snprintf(line1, sizeof(line1), "SET:%02us (CUR:%02u)  ", g_temp_val, g_time_yellow);
             break;
 
         case MODE_TUNING_GREEN:
@@ -68,12 +68,11 @@ static void fsm_lcd_render(void) {
 void fsm_system_init(void) {
     global_init();
     fsm_automatic_enter();
-    set_timer(TIMER_LCD_REFRESH, 200U);
+    set_timer(TIMER_LCD_REFRESH, 200);
     fsm_lcd_render();
 }
 
 void fsm_system_run(void) {
-    /* 1. Khôi phục mặc định khẩn cấp bằng USER_BTN */
     if (is_button_pressed(BTN_ID_USER)) {
         global_init();
         fsm_automatic_enter();
@@ -81,16 +80,15 @@ void fsm_system_run(void) {
         return;
     }
 
-    /* 2. Chuyển vòng giữa các Mode chính bằng BTN_ID_1 */
     if (is_button_pressed(BTN_ID_1)) {
         switch (g_sys_mode) {
             case MODE_NORMAL:
                 fsm_tuning_enter(MODE_TUNING_RED, g_time_red, LIGHT_RED);
                 break;
             case MODE_TUNING_RED:
-                fsm_tuning_enter(MODE_TUNING_AMBER, g_time_amber, LIGHT_AMBER);
+                fsm_tuning_enter(MODE_TUNING_YELLOW, g_time_yellow, LIGHT_YELLOW);
                 break;
-            case MODE_TUNING_AMBER:
+            case MODE_TUNING_YELLOW:
                 fsm_tuning_enter(MODE_TUNING_GREEN, g_time_green, LIGHT_GREEN);
                 break;
             case MODE_TUNING_GREEN:
@@ -105,17 +103,15 @@ void fsm_system_run(void) {
         return;
     }
 
-    /* 3. Điều phối thực thi tới từng FSM con tương ứng */
     switch (g_sys_mode) {
         case MODE_NORMAL:
             fsm_automatic_run();
             break;
 
         case MODE_TUNING_RED:
-        case MODE_TUNING_AMBER:
+        case MODE_TUNING_YELLOW:
         case MODE_TUNING_GREEN:
             fsm_tuning_run();
-            /* Tự thoát về Normal nếu bỏ quên quá 15s không thao tác */
             if (is_timer_expired(TIMER_AUTO_EXIT)) {
                 fsm_automatic_enter();
             }
@@ -130,7 +126,6 @@ void fsm_system_run(void) {
             break;
     }
 
-    /* 4. Làm mới LCD định kỳ mỗi 200ms */
     if (is_timer_expired(TIMER_LCD_REFRESH)) {
         set_timer(TIMER_LCD_REFRESH, 200);
         fsm_lcd_render();

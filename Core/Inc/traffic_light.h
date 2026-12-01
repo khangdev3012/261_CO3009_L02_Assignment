@@ -11,7 +11,7 @@ typedef enum {
 typedef enum {
     LIGHT_OFF,
     LIGHT_RED,
-    LIGHT_AMBER,
+    LIGHT_YELLOW,
     LIGHT_GREEN
 } TrafficColor_t;
 

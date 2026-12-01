@@ -7,7 +7,7 @@
 typedef enum {
     MODE_NORMAL = 1,
     MODE_TUNING_RED,
-    MODE_TUNING_AMBER,
+    MODE_TUNING_YELLOW,
     MODE_TUNING_GREEN,
     MODE_MANUAL
 } SystemMode_t;
@@ -15,14 +15,14 @@ typedef enum {
 /* 4 pha tuần tự trong chế độ tự động */
 typedef enum {
     PHASE_R1_GREEN_R2_RED,
-    PHASE_R1_AMBER_R2_RED,
+    PHASE_R1_YELLOW_R2_RED,
     PHASE_R1_RED_R2_GREEN,
-    PHASE_R1_RED_R2_AMBER
+    PHASE_R1_RED_R2_YELLOW
 } NormalPhase_t;
 
 /* Thời gian cấu hình mặc định (giây) */
 #define DEFAULT_RED_SEC     5
-#define DEFAULT_AMBER_SEC   2
+#define DEFAULT_YELLOW_SEC   2
 #define DEFAULT_GREEN_SEC   3
 #define MAX_TIME_SEC        99
 #define MIN_TIME_SEC        1
@@ -32,7 +32,7 @@ extern SystemMode_t  g_sys_mode;
 extern NormalPhase_t g_normal_phase;
 
 extern uint8_t g_time_red;
-extern uint8_t g_time_amber;
+extern uint8_t g_time_yellow;
 extern uint8_t g_time_green;
 extern uint8_t g_temp_val;      /* Giá trị tạm thời trong chế độ Tuning */
 

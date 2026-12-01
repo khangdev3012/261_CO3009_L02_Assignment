@@ -4,7 +4,7 @@ SystemMode_t  g_sys_mode     = MODE_NORMAL;
 NormalPhase_t g_normal_phase = PHASE_R1_GREEN_R2_RED;
 
 uint8_t g_time_red     = DEFAULT_RED_SEC;
-uint8_t g_time_amber   = DEFAULT_AMBER_SEC;
+uint8_t g_time_yellow  = DEFAULT_YELLOW_SEC;
 uint8_t g_time_green   = DEFAULT_GREEN_SEC;
 uint8_t g_temp_val     = DEFAULT_RED_SEC;
 
@@ -17,7 +17,7 @@ void global_init(void) {
     g_normal_phase = PHASE_R1_GREEN_R2_RED;
 
     g_time_red     = DEFAULT_RED_SEC;
-    g_time_amber   = DEFAULT_AMBER_SEC;
+    g_time_yellow  = DEFAULT_YELLOW_SEC;
     g_time_green   = DEFAULT_GREEN_SEC;
     g_temp_val     = g_time_red;
 

@@ -22,7 +22,7 @@ void traffic_set_state(TrafficRoad_t road, TrafficColor_t color) {
             bit_1 = GPIO_PIN_SET;   // (1, 1)
             bit_2 = GPIO_PIN_SET;
             break;
-        case LIGHT_AMBER:
+        case LIGHT_YELLOW:
             bit_1 = GPIO_PIN_RESET; // (0, 1)
             bit_2 = GPIO_PIN_SET;
             break;

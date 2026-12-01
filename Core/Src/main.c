@@ -21,7 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "stdio.h"
+#include <stdio.h>
 #include "scheduler.h"
 #include "traffic_light.h"
 #include "button.h"
@@ -84,6 +84,7 @@ int main(void)
 
   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
   HAL_Init();
+
   /* USER CODE BEGIN Init */
 
   /* USER CODE END Init */
@@ -108,15 +109,12 @@ int main(void)
   SCH_Init();
   fsm_system_init();
 
-  /* 2. Đăng ký lịch trình lên Scheduler O(1) (1 tick = 10ms) */
-  SCH_Add_Task(button_reading,        0,   1);   /* Quét nút nhấn mỗi 10ms */
-  SCH_Add_Task(timer_run,             0,   1);   /* Cập nhật Software Timer mỗi 10ms */
-  SCH_Add_Task(fsm_system_run,        1,   2);   /* Thực thi điều phối FSM mỗi 20ms */
-  SCH_Add_Task(dht20_trigger_measure, 5, 200);   /* Kích hoạt đo DHT20 mỗi 2000ms */
-  SCH_Add_Task(dht20_read_result,    15, 200);   /* Đọc kết quả DHT20 sau 100ms */
+  SCH_Add_Task(button_reading,        0,   1);
+  SCH_Add_Task(timer_run,             0,   1);
+  SCH_Add_Task(fsm_system_run,        1,   2);
+  SCH_Add_Task(dht20_trigger_measure, 5, 200);
+  SCH_Add_Task(dht20_read_result,    15, 200);
 
-  HAL_TIM_Base_Start_IT(&htim2);
-  /* 3. Bắt đầu ngắt Timer 2 tạo nhịp hệ thống */
   HAL_TIM_Base_Start_IT(&htim2);
   /* USER CODE END 2 */
 
@@ -278,7 +276,7 @@ static void MX_GPIO_Init(void)
 
   /*Configure GPIO pin : USER_BTN_Pin */
   GPIO_InitStruct.Pin = USER_BTN_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_IT_FALLING;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(USER_BTN_GPIO_Port, &GPIO_InitStruct);
 
@@ -326,10 +324,6 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(BTN4_GPIO_Port, &GPIO_InitStruct);
-
-  /* EXTI interrupt init*/
-  HAL_NVIC_SetPriority(EXTI15_10_IRQn, 0, 0);
-  HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 

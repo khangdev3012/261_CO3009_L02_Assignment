@@ -24,13 +24,13 @@ void fsm_automatic_run(void) {
     switch (g_normal_phase) {
         case PHASE_R1_GREEN_R2_RED:
             if (g_counter_r1 == 0) {
-                g_normal_phase = PHASE_R1_AMBER_R2_RED;
-                g_counter_r1   = g_time_amber;
-                traffic_set_pair(LIGHT_AMBER, LIGHT_RED);
+                g_normal_phase = PHASE_R1_YELLOW_R2_RED;
+                g_counter_r1   = g_time_yellow;
+                traffic_set_pair(LIGHT_YELLOW, LIGHT_RED);
             }
             break;
 
-        case PHASE_R1_AMBER_R2_RED:
+        case PHASE_R1_YELLOW_R2_RED:
             if (g_counter_r1 == 0) {
                 g_normal_phase = PHASE_R1_RED_R2_GREEN;
                 g_counter_r1   = g_time_red;
@@ -41,13 +41,13 @@ void fsm_automatic_run(void) {
 
         case PHASE_R1_RED_R2_GREEN:
             if (g_counter_r2 == 0) {
-                g_normal_phase = PHASE_R1_RED_R2_AMBER;
-                g_counter_r2   = g_time_amber;
-                traffic_set_pair(LIGHT_RED, LIGHT_AMBER);
+                g_normal_phase = PHASE_R1_RED_R2_YELLOW;
+                g_counter_r2   = g_time_yellow;
+                traffic_set_pair(LIGHT_RED, LIGHT_YELLOW);
             }
             break;
 
-        case PHASE_R1_RED_R2_AMBER:
+        case PHASE_R1_RED_R2_YELLOW:
             if (g_counter_r2 == 0) {
                 g_normal_phase = PHASE_R1_GREEN_R2_RED;
                 g_counter_r1   = g_time_green;
