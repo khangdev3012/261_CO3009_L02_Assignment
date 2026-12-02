@@ -63,38 +63,37 @@ Mã nguồn được tổ chức nghiêm ngặt theo 4 tầng độc lập, đ�
 ## Cấu trúc thư mục
 
 ```text
-261_CO3009_L02_Assignment/
-├── Assignment/
-│   ├── Core/
-│   │   ├── Inc/
-│   │   │   ├── main.h
-│   │   │   ├── global.h
-│   │   │   ├── scheduler.h
-│   │   │   ├── software_timer.h
-│   │   │   ├── button.h
-│   │   │   ├── traffic_light.h
-│   │   │   ├── dht20.h
-│   │   │   ├── lcd.h
-│   │   │   ├── fsm_mode.h
-│   │   │   ├── fsm_automatic.h
-│   │   │   ├── fsm_tuning.h
-│   │   │   └── fsm_manual.h
-│   │   └── Src/
-│   │       ├── main.c
-│   │       ├── global.c
-│   │       ├── scheduler.c
-│   │       ├── software_timer.c
-│   │       ├── button.c
-│   │       ├── traffic_light.c
-│   │       ├── dht20.c
-│   │       ├── lcd.c
-│   │       ├── fsm_mode.c
-│   │       ├── fsm_automatic.c
-│   │       ├── fsm_tuning.c
-│   │       └── fsm_manual.c
-│   ├── Drivers/
-│   └── Assignment.ioc
-└── README.md
+ 261_CO3009_L02_Assignment/
+  ├── Core/
+  │   ├── Inc/
+  │   │   ├── main.h
+  │   │   ├── global.h
+  │   │   ├── scheduler.h
+  │   │   ├── software_timer.h
+  │   │   ├── button.h
+  │   │   ├── traffic_light.h
+  │   │   ├── dht20.h
+  │   │   ├── lcd.h
+  │   │   ├── fsm_automatic.h
+  │   │   ├── fsm_tuning.h
+  │   │   ├── fsm_manual.h
+  │   │   └── fsm_mode.h
+  │   └── Src/
+  │       ├── main.c
+  │       ├── global.c
+  │       ├── scheduler.c
+  │       ├── software_timer.c
+  │       ├── button.c
+  │       ├── traffic_light.c
+  │       ├── dht20.c
+  │       ├── lcd.c
+  │       ├── fsm_automatic.c
+  │       ├── fsm_tuning.c
+  │       ├── fsm_manual.c
+  │       └── fsm_mode.c
+  ├── Drivers/
+  ├── Assignment.ioc
+  └── README.md
 ```
 
 ---
