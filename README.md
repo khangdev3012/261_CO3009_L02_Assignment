@@ -28,12 +28,12 @@ Hệ thống hiện thực bộ điều khiển đèn giao thông ngã tư 2 tuy
 | :--- | :--- | :--- | :--- |
 | **Đèn giao thông Tuyến 1** | `D3 - D4` | `PB3` (`TL1_1`), `PB5` (`TL1_2`) | GPIO Output Push-Pull (Mã hóa 2-bit: Đỏ / Vàng / Xanh) |
 | **Đèn giao thông Tuyến 2** | `D5 - D6` | `PB4` (`TL2_1`), `PB10` (`TL2_2`) | GPIO Output Push-Pull (Mã hóa 2-bit: Đỏ / Vàng / Xanh) |
-| **Module Nút nhấn 1** | `D7 - D8` | `PA8` (`BTN_ID_1`), `PA9` (`BTN_ID_2`) | GPIO Input Pull-up (Active Low — Mode & +/Manual) |
-| **Module Nút nhấn 2** | `D9 - D10` | `PC7` (`BTN_ID_3`), `PB6` (`BTN_ID_4`) | GPIO Input Pull-up (Active Low — Save & -) |
-| **Nút nhấn khôi phục** | `USER_BTN` | `PC13` (`BTN_ID_USER`) | GPIO Input (Active Low — Reset mặc định khẩn cấp) |
-| **LED báo trạng thái** | On-board / D13 | `PA5` (`LD2`), `PC9` (`PC9_LED`) | GPIO Output Push-Pull |
+| **Module Nút nhấn 1** | `D7 - D8` | `PA8` (`BTN1`), `PA9` (`BTN2`) | GPIO Input Pull-up (Active Low — Mode & +/Manual) |
+| **Module Nút nhấn 2** | `D9 - D10` | `PC7` (`BTN3`), `PB6` (`BTN4`) | GPIO Input Pull-up (Active Low — Save & -) |
+| **Nút nhấn khôi phục** | `USER_BTN` | `PC13` (`USER_BTN`) | GPIO Input (Active Low — Reset mặc định khẩn cấp) |
+| **LED báo trạng thái** | On-board / D13 | `PA5` (`PA5_LED`), `PC9` (`PC9_LED`) | GPIO Output Push-Pull |
 | **Cảm biến DHT20** | `I2C1` | `PB8` (`SCL`), `PB9` (`SDA`) | I2C1 Standard Mode 100 kHz — Địa chỉ 7-bit: `0x38` (`0x70`) |
-| **Màn hình LCD1602 I2C** | `I2C1` | `PB8` (`SCL`), `PB9` (`SDA`) | PCF8574 — Địa chỉ 7-bit: `0x27` (`0x4E`), 2 dòng $\times$ 16 ký tự |
+| **Màn hình LCD1602 I2C** | `I2C1` | `PB8` (`SCL`), `PB9` (`SDA`) | PCF8574 — Địa chỉ 7-bit: `0x21` (`0x42`), 2 dòng $\times$ 16 ký tự |
 | **Bộ định thời hệ thống** | Internal Timer | `TIM2` | Ngắt định thời chu kỳ **10 ms** (tần số 100 Hz) |
 
 ---
@@ -43,7 +43,7 @@ Hệ thống hiện thực bộ điều khiển đèn giao thông ngã tư 2 tuy
 Mã nguồn được tổ chức nghiêm ngặt theo 4 tầng độc lập, đảm bảo tầng ứng dụng (FSM) không chứa bất kỳ lời gọi trực tiếp nào tới thư viện `STM32 HAL`:
 
 1. **Lớp 4 — Ứng dụng & Máy trạng thái (`Application / FSM Layer`):**
-   * `fsm_mode.h/.c`: Bộ điều phối tổng quát 5 chế độ, xử lý chuyển đổi vòng tròn qua `BTN_ID_1`, nút khôi phục `BTN_ID_USER`, tự thoát sau 15 giây (`TIMER_AUTO_EXIT`) và làm tươi LCD mỗi 200 ms.
+   * `fsm_mode.h/.c`: Bộ điều phối tổng quát 5 chế độ, xử lý chuyển đổi vòng tròn qua `BTN1`, nút khôi phục `USER_BTN`, tự thoát sau 15 giây (`TIMER_AUTO_EXIT`) và làm tươi LCD mỗi 200 ms.
    * `fsm_automatic.h/.c`: Hiện thực 4 pha đèn giao thông tự động (`MODE_NORMAL`).
    * `fsm_tuning.h/.c`: Hiện thực điều chỉnh thông số thời gian đèn Đỏ, Vàng, Xanh kèm tự động cân bằng chu kỳ.
    * `fsm_manual.h/.c`: Hiện thực điều khiển thủ công với máy trạng thái con chèn pha đèn Vàng quá độ.
@@ -104,11 +104,11 @@ Mã nguồn được tổ chức nghiêm ngặt theo 4 tầng độc lập, đ�
 
 | Nút nhấn | Chế độ Tự động (`MODE_NORMAL`) | Chế độ Cấu hình (`MODE_TUNING_*`) | Chế độ Thủ công (`MODE_MANUAL`) |
 | :--- | :--- | :--- | :--- |
-| **`BTN_ID_1`** | Chuyển sang `MODE_TUNING_RED` | Chuyển vòng: `RED` $\rightarrow$ `YELLOW` $\rightarrow$ `GREEN` $\rightarrow$ `MANUAL` | Quay về `MODE_NORMAL` |
-| **`BTN_ID_2`** | *Không tác dụng* | **Nhấn đơn:** Tăng `+1s`<br>**Nhấn giữ $\ge 1\text{s}$:** Tăng nhanh mỗi 200 ms | Đảo chiều ưu tiên giữa Tuyến 1 và Tuyến 2 (qua pha đèn Vàng an toàn) |
-| **`BTN_ID_3`** | *Không tác dụng* | Lưu giá trị mới & tự cân bằng $T_{\text{Red}} = T_{\text{Green}} + T_{\text{Yellow}}$ | *Không tác dụng* |
-| **`BTN_ID_4`** | *Không tác dụng* | **Nhấn đơn:** Giảm `-1s`<br>**Nhấn giữ $\ge 1\text{s}$:** Giảm nhanh mỗi 200 ms | *Không tác dụng* |
-| **`BTN_ID_USER`** | Khôi phục mặc định & khởi động lại chu trình | Khôi phục mặc định & quay về `MODE_NORMAL` | Khôi phục mặc định & quay về `MODE_NORMAL` |
+| **`BTN1`** | Chuyển sang `MODE_TUNING_RED` | Chuyển vòng: `RED` $\rightarrow$ `YELLOW` $\rightarrow$ `GREEN` $\rightarrow$ `MANUAL` | Quay về `MODE_NORMAL` |
+| **`BTN2`** | *Không tác dụng* | **Nhấn đơn:** Tăng `+1s`<br>**Nhấn giữ $\ge 1\text{s}$:** Tăng nhanh mỗi 200 ms | Đảo chiều ưu tiên giữa Tuyến 1 và Tuyến 2 (qua pha đèn Vàng an toàn) |
+| **`BTN3`** | *Không tác dụng* | Lưu giá trị mới & tự cân bằng $T_{\text{Red}} = T_{\text{Green}} + T_{\text{Yellow}}$ | *Không tác dụng* |
+| **`BTN4`** | *Không tác dụng* | **Nhấn đơn:** Giảm `-1s`<br>**Nhấn giữ $\ge 1\text{s}$:** Giảm nhanh mỗi 200 ms | *Không tác dụng* |
+| **`USER_BTN`** | Khôi phục mặc định & khởi động lại chu trình | Khôi phục mặc định & quay về `MODE_NORMAL` | Khôi phục mặc định & quay về `MODE_NORMAL` |
 
 ### Định dạng hiển thị trên LCD1602
 
@@ -127,7 +127,7 @@ Mã nguồn được tổ chức nghiêm ngặt theo 4 tầng độc lập, đ�
 ## Hướng dẫn biên dịch & nạp chương trình
 
 1. Mở **STM32CubeIDE** (phiên bản 1.15+ hoặc 2.x).
-2. Chọn **File $\rightarrow$ Open Projects from File System...**, trỏ đường dẫn tới thư mục `261_CO3009_L02_Assignment/Assignment`.
+2. Chọn **File $\rightarrow$ Open Projects from File System...**, trỏ đường dẫn tới thư mục `261_CO3009_L02_Assignment`.
 3. Nhấn **Project $\rightarrow$ Build Project** (`Ctrl + B`) để biên dịch mã nguồn.
 4. Kết nối bo mạch **XNUCLEO-F103RB** với máy tính qua cáp USB Mini-B (ST-Link V2-1).
 5. Nhấn **Run $\rightarrow$ Run** (`Ctrl + F11`) để nạp firmware và khởi chạy hệ thống.
