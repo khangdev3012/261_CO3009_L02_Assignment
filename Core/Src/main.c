@@ -21,7 +21,12 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "stdio.h"
 #include "scheduler.h"
+#include "traffic_light.h"
+#include "button.h"
+#include "dht20.h"
+#include "lcd.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -59,17 +64,25 @@ static void MX_TIM2_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-static void toggle_PA5(void) {
-    HAL_GPIO_TogglePin(PA5_LED_GPIO_Port, PA5_LED_Pin);
-}
+static void test_lcd_dht20_task(void) {
+    char line0[17];
+    char line1[17];
+    DHT20_Data_t env = dht20_get_data();
 
-static void toggle_PC9(void) {
-    HAL_GPIO_TogglePin(PC9_LED_GPIO_Port, PC9_LED_Pin);
-}
+    if (env.is_valid) {
+        int temp_int = (int)(env.temperature + 0.5f);
+        int humi_int = (int)(env.humidity + 0.5f);
+        snprintf(line0, sizeof(line0), "DHT20: OK       ");
+        snprintf(line1, sizeof(line1), "T:%02dC    H:%02d%%  ", temp_int, humi_int);
+    } else {
+        snprintf(line0, sizeof(line0), "DHT20: WAIT/ERR ");
+        snprintf(line1, sizeof(line1), "CHECK I2C1 0x38 ");
+    }
 
-static void one_shot_test(void) {
-    /* Bật sáng đèn TL1_1 sau đúng 3 giây và tự hủy task */
-    HAL_GPIO_WritePin(TL1_1_GPIO_Port, TL1_1_Pin, GPIO_PIN_SET);
+    LCD_Print_Pos(0, 0);
+    LCD_Str(line0);
+    LCD_Print_Pos(1, 0);
+    LCD_Str(line1);
 }
 /* USER CODE END 0 */
 
@@ -105,19 +118,27 @@ int main(void)
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
   SCH_Init();
-  SCH_Add_Task(toggle_PA5, 0, 50);       /* Chạy ngay, lặp lại mỗi 500 ms */
-  SCH_Add_Task(toggle_PC9, 1, 100);      /* Lệch pha 1 tick (10 ms), lặp lại mỗi 1000 ms */
-  SCH_Add_Task(one_shot_test, 300, 0);   /* One-shot: chạy đúng 1 lần sau 3000 ms */
-
   HAL_TIM_Base_Start_IT(&htim2);
+
+  button_init();
+  traffic_light_init();
+  /* 1. Khởi tạo ngoại vi I2C (được phép dùng HAL_Delay bên trong hàm init) */
+  LCD_Init();
+  dht20_init();
+
+  /* 2. Đăng ký lịch đo cảm biến mỗi 2 giây (200 ticks) không chặn CPU */
+  SCH_Add_Task(dht20_trigger_measure, 0,   200);  /* Gửi lệnh đo mỗi 2000ms */
+  SCH_Add_Task(dht20_read_result,    10,   200);  /* Đọc kết quả sau 100ms */
+  SCH_Add_Task(test_lcd_dht20_task,   15,   100);  /* Cập nhật LCD mỗi 1000ms */
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    /* USER CODE END WHILE */
 	  SCH_Dispatch_Tasks();
+    /* USER CODE END WHILE */
+
     /* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */
